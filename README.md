@@ -1,123 +1,121 @@
 # Telegram AI Bot with G4F
 
-Telegram бот с искусственным интеллектом, использующий бесплатные AI-провайдеры через библиотеку G4F.
+ Telegram bot with artificial intelligence, using free AI providers through the G4F library.
 
-## Как работает программа
+## How the Program Works
 
-### Структура проекта
+### 📁 Project Structure
 ```
 telegram-ai-bot/
-├── bot.py              # Основной код бота
-├── requirements.txt    # Зависимости проекта
-├── README.md          # Документация
-└── .gitignore        # Исключаемые файлы
+├── bot.py              # Main bot code
+├── requirements.txt    # Project dependencies
+├── README.md          # Documentation
+└── .gitignore         # Excluded files
 ```
 
-### 🔧 Основные компоненты
+### 🔧 Main Components
 
-#### 1. **Инициализация бота** (`bot.py:36-41`)
+#### 1. **Bot Initialization** (`bot.py:36-41`)
 ```python
 app = Application.builder().token(TELEGRAM_API_KEY).build()
 ```
-- Создает экземпляр Telegram бота с вашим API ключом
-- Настраивает обработчики команд и сообщений
+- Creates a Telegram bot instance with your API key
+- Configures command and message handlers
 
-#### 2. **Хранение истории диалогов** (`bot.py:17`)
+#### 2. **Dialogue History Storage** (`bot.py:17`)
 ```python
 user_dialogs = {}
 ```
-- Словарь хранит историю сообщений для каждого пользователя
-- Ключ: `user_id`, Значение: список сообщений в формате `[{"role": "user/assistant", "content": "текст"}]`
+- Dictionary stores message history for each user
+- Key: `user_id`, Value: list of messages in format `[{"role": "user/assistant", "content": "text"}]`
 
-#### 3. **Команда /start** (`bot.py:20-24`)
+#### 3. **/start Command** (`bot.py:20-24`)
 ```python
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.message.from_user.id
-    user_dialogs[user_id] = []  # Очищаем историю
-    await update.message.reply_text("Привет! Я твой ИИ-помощник...")
+    user_dialogs[user_id] = []  # Clear history
+    await update.message.reply_text("Hello! I'm your AI assistant...")
 ```
-- Вызывается при команде `/start`
-- Создает новую историю диалога для пользователя
-- Отправляет приветственное сообщение
+- Triggered by `/start` command
+- Creates new dialogue history for user
+- Sends welcome message
 
-#### 4. **Обработка сообщений** (`bot.py:27-54`)
+#### 4. **Message Processing** (`bot.py:27-54`)
 ```python
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 ```
-**Шаги обработки:**
-1. **Получает ID пользователя и текст сообщения**
-2. **Отправляет "Обрабатываю ваш запрос..."** - индикатор работы
-3. **Добавляет сообщение в историю диалога**
-4. **Отправляет запрос к AI через G4F**
-5. **Получает ответ и добавляет в историю**
-6. **Заменяет индикатор на финальный ответ**
+**Processing Steps:**
+1. **Gets user ID and message text**
+2. **Sends "Processing your request..."** - work indicator
+3. **Adds message to dialogue history**
+4. **Sends request to AI via G4F**
+5. **Receives response and adds to history**
+6. **Replaces indicator with final response**
 
-#### 5. **Интеграция с G4F AI** (`bot.py:44-48`)
+#### 5. **G4F AI Integration** (`bot.py:44-48`)
 ```python
 response = client.chat.completions.create(
     model="gpt-4o-mini",
-    messages=user_dialogs[user_id],  # Вся история диалога
+    messages=user_dialogs[user_id],  # Entire dialogue history
     web_search=False
 )
 ```
-- Использует модель `gpt-4o-mini`
-- Передает всю историю диалога для сохранения контекста
-- Отключает веб-поиск для скорости
+- Uses `gpt-4o-mini` model
+- Passes entire dialogue history to maintain context
+- Disables web search for speed
 
-### 🔄 Рабочий процесс
+### 🔄 Workflow
 
 ```
-Пользователь → Telegram → Бот → G4F AI → Бот → Пользователь
-    ↓           ↓          ↓       ↓        ↓       ↓
-   Сообщение  Получает  Обрабатывает  Генерирует  Отправляет  Получает
-              сообщение  запрос       ответ       ответ      ответ
+User → Telegram → Bot → G4F AI → Bot → User
+    ↓         ↓        ↓       ↓       ↓       ↓
+   Message  Receives  Processes Generates  Sends   Receives
+            message   request  response   response response
 ```
 
-### 💾 Хранение данных
+### 💾 Data Storage
 
-**В памяти (RAM):**
+**In memory (RAM):**
 ```python
 user_dialogs = {
     5778128940: [
-        {"role": "user", "content": "Привет"},
-        {"role": "assistant", "content": "Привет! Как дела?"},
-        {"role": "user", "content": "Что такое ИИ?"},
+        {"role": "user", "content": "Hello"},
+        {"role": "assistant", "content": "Hello! How are you?"},
+        {"role": "user", "content": "What is AI?"},
         # ...
     ],
-    # другие пользователи...
+    # other users...
 }
 ```
 
-### ⚡ Особенности реализации
+### ⚡ Implementation Features
 
-1. **Асинхронность** - использует `async/await` для обработки множества запросов
-2. **Контекст диалога** - помнит всю историю общения с пользователем
-3. **Индикатор работы** - показывает "Обрабатываю..." во время генерации
-4. **Обработка ошибок** - ловит исключения и уведомляет пользователя
-5. **Изоляция пользователей** - каждый пользователь имеет свою историю
+1. **Asynchronous** - uses `async/await` for handling multiple requests
+2. **Dialogue Context** - remembers entire conversation history with user
+3. **Work Indicator** - shows "Processing..." during generation
+4. **Error Handling** - catches exceptions and notifies user
+5. **User Isolation** - each user has their own history
 
-### 🛠 Технический стек
+### 🛠 Tech Stack
 
-- **Python 3.7+** - основной язык программирования
-- **python-telegram-bot** - работа с Telegram API
-- **G4F** - доступ к бесплатным AI моделям
-- **nest-asyncio** - обработка вложенных асинхронных циклов
+- **Python 3.7+** - main programming language
+- **python-telegram-bot** - Telegram API integration
+- **G4F** - access to free AI models
+- **nest-asyncio** - nested async loop handling
 
-### 🎯 Команды бота
+### 🎯 Bot Commands
 
-- `/start` - начать новый диалог (очищает историю)
-- `Любой текст` - получить ответ от AI
+- `/start` - start new dialogue (clears history)
+- `Any text` - get response from AI
 
-### 🔒 Безопасность
+### 🔒 Security
 
-- **История в памяти** - данные не сохраняются на диск
-- **Изоляция пользователей** - пользователи не видят чужие диалоги
-- **API ключ в коде** - требуется замена на безопасное хранение
+- **In-memory history** - data not saved to disk
+- **User isolation** - users cannot see others' dialogues
+- **API key in code** - needs replacement with secure storage
 
-### 📈 Производительность
+### 📈 Performance
 
-- **Быстрые ответы** - индикатор работы не дает пользователю думать что бот "завис"
-- **Эффективная память** - история хранится только во время работы бота
-- **Масштабируемость** - асинхронная архитектура позволяет обрабатывать множество запросов
-
-
+- **Fast responses** - work indicator prevents users thinking bot "froze"
+- **Efficient memory** - history stored only during bot operation
+- **Scalability** - async architecture handles multiple requests
